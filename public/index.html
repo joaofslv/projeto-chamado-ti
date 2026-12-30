@@ -12,20 +12,28 @@
     <script src="/script.js" defer></script>
 </head>
 <body>
-    <header>
-        <h1>Sistema de chamados de TI</h1>
-
-        <p>Cadastre problemas e acompanhe os atendimentos.</p>
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true">TI</div>
+            <div>
+                <h1>Central de chamados</h1>
+                <p>Suporte técnico</p>
+            </div>
+        </div>
     </header>
 
     <main>
-        <section>
-            <h2>Novo chamado</h2>
+        <section class="form-panel" aria-labelledby="novo-chamado-titulo">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">Solicitação</span>
+                    <h2 id="novo-chamado-titulo">Novo chamado</h2>
+                </div>
+            </div>
 
             <form id="form-chamado">
-                <div>
+                <div class="field">
                     <label for="titulo">Título</label>
-
                     <input
                         type="text"
                         id="titulo"
@@ -36,21 +44,19 @@
                     >
                 </div>
 
-                <div>
+                <div class="field">
                     <label for="descricao">Descrição</label>
-
                     <textarea
                         id="descricao"
                         name="descricao"
-                        rows="4"
+                        rows="5"
                         placeholder="Descreva o problema encontrado"
                         required
                     ></textarea>
                 </div>
 
-                <div>
+                <div class="field">
                     <label for="solicitante">Solicitante</label>
-
                     <input
                         type="text"
                         id="solicitante"
@@ -61,9 +67,8 @@
                     >
                 </div>
 
-                <div>
+                <div class="field">
                     <label for="prioridade">Prioridade</label>
-
                     <select id="prioridade" name="prioridade">
                         <option value="baixa">Baixa</option>
                         <option value="media" selected>Média</option>
@@ -73,17 +78,24 @@
                 </div>
 
                 <button type="submit">
+                    <span aria-hidden="true">+</span>
                     Cadastrar chamado
                 </button>
             </form>
 
-            <p id="mensagem" role="status"></p>
+            <p id="mensagem" role="status" aria-live="polite"></p>
         </section>
 
-        <section>
-            <h2>Chamados cadastrados</h2>
+        <section class="tickets-panel" aria-labelledby="chamados-titulo">
+            <div class="panel-heading">
+                <div>
+                    <span class="eyebrow">Fila de atendimento</span>
+                    <h2 id="chamados-titulo">Chamados cadastrados</h2>
+                </div>
+                <span id="contador-chamados" class="ticket-count">0 chamados</span>
+            </div>
 
-            <div id="lista-chamados"></div>
+            <div id="lista-chamados" aria-live="polite"></div>
         </section>
     </main>
 </body>

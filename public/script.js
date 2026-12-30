@@ -45,16 +45,31 @@ formulario.addEventListener('submit', async (evento) => {
 });
 
 const listaChamados = document.getElementById('lista-chamados');
+const contadorChamados = document.getElementById('contador-chamados');
 
-function criarInformacao(rotulo, valor) {
-    const paragrafo = document.createElement('p');
+function criarBadge(texto, tipo) {
+    const badge = document.createElement('span');
+    badge.className = `badge badge-${tipo}-${texto.toLowerCase()}`;
+    badge.textContent = texto;
+    return badge;
+}
 
-    paragrafo.textContent = `${rotulo}: ${valor}`;
+function criarMeta(rotulo, valor) {
+    const item = document.createElement('div');
+    item.className = 'meta-item';
 
-    return paragrafo;
+    const nome = document.createElement('span');
+    nome.textContent = rotulo;
+
+    const conteudo = document.createElement('strong');
+    conteudo.textContent = valor;
+
+    item.append(nome, conteudo);
+    return item;
 }
 
 async function carregarChamados() {
+    listaChamados.className = 'loading-state';
     listaChamados.textContent = 'Carregando chamados...';
 
     try {
@@ -68,57 +83,55 @@ async function carregarChamados() {
         }
 
         listaChamados.replaceChildren();
+        listaChamados.className = '';
+        contadorChamados.textContent = `${dados.length} ${dados.length === 1 ? 'chamado' : 'chamados'}`;
 
         if (dados.length === 0) {
+            listaChamados.className = 'empty-state';
             listaChamados.textContent = 'Nenhum chamado cadastrado.';
             return;
         }
 
         for (const chamado of dados) {
             const cartao = document.createElement('article');
-            cartao.classList.add('chamado');
+            cartao.className = 'chamado';
+
+            const cabecalho = document.createElement('div');
+            cabecalho.className = 'chamado-header';
 
             const titulo = document.createElement('h3');
             titulo.textContent = `#${chamado.id} — ${chamado.titulo}`;
 
-            const descricao = criarInformacao(
-                'Descrição',
-                chamado.descricao
+            const badges = document.createElement('div');
+            badges.className = 'badges';
+            badges.append(
+                criarBadge(chamado.prioridade, 'prioridade'),
+                criarBadge(chamado.status, 'status')
             );
 
-            const solicitante = criarInformacao(
-                'Solicitante',
-                chamado.solicitante
+            cabecalho.append(titulo, badges);
+
+            const descricao = document.createElement('p');
+            descricao.className = 'chamado-descricao';
+            descricao.textContent = chamado.descricao;
+
+            const meta = document.createElement('div');
+            meta.className = 'chamado-meta';
+            meta.append(
+                criarMeta('Solicitante', chamado.solicitante),
+                criarMeta(
+                    'Criado em',
+                    new Date(chamado.criado_em).toLocaleString('pt-BR')
+                )
             );
 
-            const prioridade = criarInformacao(
-                'Prioridade',
-                chamado.prioridade
-            );
-
-            const status = criarInformacao(
-                'Status',
-                chamado.status
-            );
-
-            const data = criarInformacao(
-                'Criado em',
-                new Date(chamado.criado_em).toLocaleString('pt-BR')
-            );
-
-            cartao.append(
-                titulo,
-                descricao,
-                solicitante,
-                prioridade,
-                status,
-                data
-            );
-
+            cartao.append(cabecalho, descricao, meta);
             listaChamados.append(cartao);
         }
     } catch (erro) {
+        listaChamados.className = 'error-state';
         listaChamados.textContent = `Erro: ${erro.message}`;
+        contadorChamados.textContent = '0 chamados';
     }
 }
 
