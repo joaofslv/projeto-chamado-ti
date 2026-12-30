@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sistema de chamados de TI</title>
+
+    <link rel="stylesheet" href="/style.css">
+
+    <script src="/script.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Sistema de chamados de TI</h1>
+
+        <p>Cadastre problemas e acompanhe os atendimentos.</p>
+    </header>
+
+    <main>
+        <section>
+            <h2>Novo chamado</h2>
+
+            <form id="form-chamado">
+                <div>
+                    <label for="titulo">Título</label>
+
+                    <input
+                        type="text"
+                        id="titulo"
+                        name="titulo"
+                        maxlength="120"
+                        placeholder="Ex.: Computador sem internet"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="descricao">Descrição</label>
+
+                    <textarea
+                        id="descricao"
+                        name="descricao"
+                        rows="4"
+                        placeholder="Descreva o problema encontrado"
+                        required
+                    ></textarea>
+                </div>
+
+                <div>
+                    <label for="solicitante">Solicitante</label>
+
+                    <input
+                        type="text"
+                        id="solicitante"
+                        name="solicitante"
+                        maxlength="100"
+                        placeholder="Nome de quem está solicitando"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="prioridade">Prioridade</label>
+
+                    <select id="prioridade" name="prioridade">
+                        <option value="baixa">Baixa</option>
+                        <option value="media" selected>Média</option>
+                        <option value="alta">Alta</option>
+                        <option value="urgente">Urgente</option>
+                    </select>
+                </div>
+
+                <button type="submit">
+                    Cadastrar chamado
+                </button>
+            </form>
+
+            <p id="mensagem" role="status"></p>
+        </section>
+
+        <section>
+            <h2>Chamados cadastrados</h2>
+
+            <div id="lista-chamados"></div>
+        </section>
+    </main>
+</body>
+</html>
