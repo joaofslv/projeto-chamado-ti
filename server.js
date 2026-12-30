@@ -77,46 +77,38 @@ app.post('/chamados', async (req, res) => {
     }
 });
 app.get('/chamados', async (req, res) => {
-    try {
-        const resultado = await pool.query(
-            'SELECT * FROM chamados ORDER BY id DESC'
-        );
+    const {
+        status,
+        prioridade,
+        busca = '',
+        pagina = '1',
+        limite = '20'
+    } = req.query;
 
-        res.status(200).json(resultado.rows);
-    } catch (erro) {
-        console.error('Erro ao listar chamados:', erro.message);
-
-        res.status(500).json({
-            mensagem: 'Não foi possível listar os chamados.'
-        });
-    }
-});
-app.get('/chamados', async (req, res) => {
-    const { status, prioridade } = req.query;
-
-    const statusPermitidos = [
-        'aberto',
-        'em_andamento',
-        'resolvido',
-        'fechado'
-    ];
-
+    const statusPermitidos = ['aberto', 'em_andamento', 'resolvido', 'fechado'];
     const prioridades = ['baixa', 'media', 'alta', 'urgente'];
+    const paginaNumero = Number(pagina);
+    const limiteNumero = Number(limite);
 
     if (status !== undefined && !statusPermitidos.includes(status)) {
-        return res.status(400).json({
-            mensagem: 'Status inválido.'
-        });
+        return res.status(400).json({ mensagem: 'Status inválido.' });
     }
 
     if (prioridade !== undefined && !prioridades.includes(prioridade)) {
+        return res.status(400).json({ mensagem: 'Prioridade inválida.' });
+    }
+
+    if (
+        !Number.isInteger(paginaNumero) || paginaNumero < 1 ||
+        !Number.isInteger(limiteNumero) || limiteNumero < 1 || limiteNumero > 100
+    ) {
         return res.status(400).json({
-            mensagem: 'Prioridade inválida.'
+            mensagem: 'Página ou limite inválido.'
         });
     }
 
-    let sql = 'SELECT * FROM chamados WHERE 1 = 1';
     const valores = [];
+    let sql = 'SELECT * FROM chamados WHERE 1 = 1';
 
     if (status !== undefined) {
         valores.push(status);
@@ -128,12 +120,35 @@ app.get('/chamados', async (req, res) => {
         sql += ` AND prioridade = $${valores.length}`;
     }
 
-    sql += ' ORDER BY id DESC';
+    if (typeof busca === 'string' && busca.trim()) {
+        valores.push(`%${busca.trim()}%`);
+        sql += ` AND (titulo ILIKE $${valores.length} OR descricao ILIKE $${valores.length} OR solicitante ILIKE $${valores.length})`;
+    }
+
+    const deslocamento = (paginaNumero - 1) * limiteNumero;
+    let sqlContagem = sql.replace('SELECT *', 'SELECT COUNT(*)');
+
+    valores.push(limiteNumero, deslocamento);
+    sql += ` ORDER BY id DESC LIMIT $${valores.length - 1} OFFSET $${valores.length}`;
 
     try {
-        const resultado = await pool.query(sql, valores);
+        const valoresFiltro = valores.slice(0, -2);
+        const [resultado, contagem] = await Promise.all([
+            pool.query(sql, valores),
+            pool.query(sqlContagem, valoresFiltro)
+        ]);
 
-        res.status(200).json(resultado.rows);
+        const total = Number(contagem.rows[0].count);
+
+        res.status(200).json({
+            dados: resultado.rows,
+            paginacao: {
+                pagina: paginaNumero,
+                limite: limiteNumero,
+                total,
+                totalPaginas: Math.ceil(total / limiteNumero)
+            }
+        });
     } catch (erro) {
         console.error('Erro ao listar chamados:', erro.message);
 
@@ -142,6 +157,32 @@ app.get('/chamados', async (req, res) => {
         });
     }
 });
+app.get('/chamados/resumo', async (req, res) => {
+    try {
+        const resultado = await pool.query(`
+            SELECT status, COUNT(*)::integer AS total
+            FROM chamados
+            GROUP BY status
+        `);
+
+        const resumo = {
+            aberto: 0,
+            em_andamento: 0,
+            resolvido: 0,
+            fechado: 0
+        };
+
+        for (const item of resultado.rows) {
+            resumo[item.status] = item.total;
+        }
+
+        res.status(200).json(resumo);
+    } catch (erro) {
+        console.error('Erro ao resumir chamados:', erro.message);
+        res.status(500).json({ mensagem: 'Não foi possível carregar o resumo.' });
+    }
+});
+
 app.patch('/chamados/:id/status', async (req, res) => {
     const id = Number(req.params.id);
     const { status } = req.body || {};

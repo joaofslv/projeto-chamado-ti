@@ -95,7 +95,43 @@
                 <span id="contador-chamados" class="ticket-count">0 chamados</span>
             </div>
 
+            <div class="dashboard" aria-label="Resumo dos chamados">
+                <div class="metric"><span>Abertos</span><strong id="metric-abertos">0</strong></div>
+                <div class="metric"><span>Em andamento</span><strong id="metric-andamento">0</strong></div>
+                <div class="metric"><span>Resolvidos</span><strong id="metric-resolvidos">0</strong></div>
+                <div class="metric"><span>Fechados</span><strong id="metric-fechados">0</strong></div>
+            </div>
+
+            <div class="filters" aria-label="Filtros dos chamados">
+                <div class="search-field">
+                    <label for="buscar-chamados">Buscar</label>
+                    <input id="buscar-chamados" type="search" placeholder="Título, descrição ou solicitante">
+                </div>
+                <div class="filter-field">
+                    <label for="filtrar-status">Status</label>
+                    <select id="filtrar-status">
+                        <option value="">Todos</option>
+                        <option value="aberto">Aberto</option>
+                        <option value="em_andamento">Em andamento</option>
+                        <option value="resolvido">Resolvido</option>
+                        <option value="fechado">Fechado</option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="filtrar-prioridade">Prioridade</label>
+                    <select id="filtrar-prioridade">
+                        <option value="">Todas</option>
+                        <option value="baixa">Baixa</option>
+                        <option value="media">Média</option>
+                        <option value="alta">Alta</option>
+                        <option value="urgente">Urgente</option>
+                    </select>
+                </div>
+                <button id="limpar-filtros" class="secondary-button" type="button">Limpar</button>
+            </div>
+
             <div id="lista-chamados" aria-live="polite"></div>
+            <div id="paginacao" class="pagination" aria-label="Paginação"></div>
         </section>
     </main>
 </body>

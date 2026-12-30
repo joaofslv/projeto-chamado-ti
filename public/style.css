@@ -319,7 +319,112 @@ button:disabled {
     color: #a83d47;
 }
 
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.metric {
+    min-height: 68px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 11px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fbfcfe;
+}
+
+.metric span {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.metric strong {
+    color: var(--ink);
+    font-size: 22px;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) 150px 150px auto;
+    gap: 8px;
+    align-items: end;
+    margin-bottom: 16px;
+}
+
+.search-field,
+.filter-field,
+.status-action {
+    display: grid;
+    gap: 6px;
+}
+
+.filters label,
+.status-action label {
+    color: #38445a;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.filters input,
+.filters select,
+.status-action select {
+    min-height: 40px;
+}
+
+.secondary-button {
+    min-height: 40px;
+    padding: 8px 12px;
+    background: #edf1f6;
+    color: #455268;
+    box-shadow: none;
+}
+
+.secondary-button:hover:not(:disabled) {
+    background: #dfe5ed;
+    transform: none;
+}
+
+.status-action {
+    grid-template-columns: 110px minmax(130px, 180px);
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #edf0f4;
+}
+
+.status-action select {
+    padding: 8px 10px;
+}
+
+.pagination {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.pagination span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
 @media (max-width: 880px) {
+    .filters {
+        grid-template-columns: minmax(180px, 1fr) 140px 140px;
+    }
+
+    #limpar-filtros {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+
     main {
         grid-template-columns: 320px minmax(0, 1fr);
     }
@@ -348,6 +453,24 @@ button:disabled {
 }
 
 @media (max-width: 480px) {
+    .dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .filters {
+        grid-template-columns: 1fr;
+    }
+
+    #limpar-filtros {
+        grid-column: auto;
+        width: 100%;
+    }
+
+    .status-action {
+        grid-template-columns: 1fr;
+    }
+
+
     .brand h1 {
         font-size: 18px;
     }
